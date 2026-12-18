@@ -2,6 +2,8 @@ package cl.duoc.maquinaria.model;
 
 public abstract class Equipo {
 
+    private Cliente cliente;
+
     private int id;
     private String codigo;
     private String marca;
@@ -18,6 +20,13 @@ public abstract class Equipo {
 
     public int getId() {
         return id;
+    }
+
+    public Cliente getCliente() { return cliente; }
+
+    public void setCliente(Cliente cliente) {
+        if (cliente == null) throw new IllegalArgumentException("Debe asociar un cliente a la reparación.");
+        this.cliente = cliente;
     }
 
     public void setId(int id) {

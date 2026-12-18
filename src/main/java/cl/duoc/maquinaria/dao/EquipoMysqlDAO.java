@@ -2,6 +2,7 @@ package cl.duoc.maquinaria.dao;
 
 import cl.duoc.maquinaria.conexion.ConexionBD;
 import cl.duoc.maquinaria.model.Equipo;
+import cl.duoc.maquinaria.model.Cliente;
 import cl.duoc.maquinaria.model.EstadoReparacion;
 import cl.duoc.maquinaria.model.Notebook;
 import cl.duoc.maquinaria.model.PCEscritorio;
@@ -24,10 +25,12 @@ public class EquipoMysqlDAO implements EquipoDAO {
     @Override
     public List<Equipo> obtenerTodos() throws PersistenciaException {
         String sql = """
-                SELECT id, codigo, id_tipo, marca, modelo, descripcion_falla, estado,
-                       pulgadas_pantalla, estado_bateria, potencia_fuente, tipo_gabinete
-                FROM reparacion
-                ORDER BY id
+                SELECT r.id, r.codigo, r.id_tipo, r.marca, r.modelo, r.descripcion_falla, r.estado,
+                       r.pulgadas_pantalla, r.estado_bateria, r.potencia_fuente, r.tipo_gabinete,
+                       c.id_cliente, c.nombre AS cliente_nombre, c.telefono AS cliente_telefono,
+                       c.correo AS cliente_correo
+                FROM reparacion r JOIN cliente c ON c.id_cliente = r.id_cliente
+                ORDER BY r.id
                 """;
         List<Equipo> equipos = new ArrayList<>();
 
@@ -47,17 +50,18 @@ public class EquipoMysqlDAO implements EquipoDAO {
     public void insertar(Equipo equipo) throws PersistenciaException {
         String sql = """
                 INSERT INTO reparacion
-                    (codigo, id_tipo, marca, modelo, descripcion_falla, estado,
+                    (codigo, id_tipo, id_cliente, marca, modelo, descripcion_falla, estado,
                      pulgadas_pantalla, estado_bateria, potencia_fuente, tipo_gabinete)
-                VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection conexion = ConexionBD.getConnection()) {
             conexion.setAutoCommit(false);
             try {
                 verificarLimitePorTipo(conexion, equipo, 0);
+                int idCliente = guardarCliente(conexion, equipo.getCliente());
                 try (PreparedStatement sentencia =
                              conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-                    asignarDatos(sentencia, equipo);
+                    asignarDatos(sentencia, equipo, idCliente);
                     sentencia.executeUpdate();
                     try (ResultSet claves = sentencia.getGeneratedKeys()) {
                         if (!claves.next()) {
@@ -85,7 +89,7 @@ public class EquipoMysqlDAO implements EquipoDAO {
     public void actualizar(Equipo equipo) throws PersistenciaException {
         String sql = """
                 UPDATE reparacion
-                SET id_tipo = ?, marca = ?, modelo = ?, descripcion_falla = ?, estado = ?,
+                SET id_tipo = ?, id_cliente = ?, marca = ?, modelo = ?, descripcion_falla = ?, estado = ?,
                     pulgadas_pantalla = ?, estado_bateria = ?, potencia_fuente = ?, tipo_gabinete = ?
                 WHERE id = ?
                 """;
@@ -93,9 +97,10 @@ public class EquipoMysqlDAO implements EquipoDAO {
             conexion.setAutoCommit(false);
             try {
                 verificarLimitePorTipo(conexion, equipo, equipo.getId());
+                int idCliente = guardarCliente(conexion, equipo.getCliente());
                 try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
-                    asignarDatos(sentencia, equipo);
-                    sentencia.setInt(10, equipo.getId());
+                    asignarDatos(sentencia, equipo, idCliente);
+                    sentencia.setInt(11, equipo.getId());
                     if (sentencia.executeUpdate() == 0) {
                         throw new PersistenciaException("No se encontró la reparación que deseas actualizar.");
                     }
@@ -161,27 +166,47 @@ public class EquipoMysqlDAO implements EquipoDAO {
         };
         equipo.setId(fila.getInt("id"));
         equipo.setCodigo(fila.getString("codigo"));
+        equipo.setCliente(new Cliente(fila.getInt("id_cliente"), fila.getString("cliente_nombre"),
+                fila.getString("cliente_telefono"), fila.getString("cliente_correo")));
         return equipo;
     }
 
-    private void asignarDatos(PreparedStatement sentencia, Equipo equipo) throws SQLException {
+    private void asignarDatos(PreparedStatement sentencia, Equipo equipo, int idCliente) throws SQLException {
         sentencia.setInt(1, tipoId(equipo));
-        sentencia.setString(2, equipo.getMarca());
-        sentencia.setString(3, equipo.getModelo());
-        sentencia.setString(4, equipo.getDescripcionFalla());
-        sentencia.setString(5, equipo.getEstado().toString());
+        sentencia.setInt(2, idCliente);
+        sentencia.setString(3, equipo.getMarca());
+        sentencia.setString(4, equipo.getModelo());
+        sentencia.setString(5, equipo.getDescripcionFalla());
+        sentencia.setString(6, equipo.getEstado().toString());
         if (equipo instanceof Notebook notebook) {
-            sentencia.setDouble(6, notebook.getPulgadasPantalla());
-            sentencia.setString(7, notebook.getEstadoBateria());
-            sentencia.setNull(8, Types.INTEGER);
-            sentencia.setNull(9, Types.VARCHAR);
+            sentencia.setDouble(7, notebook.getPulgadasPantalla());
+            sentencia.setString(8, notebook.getEstadoBateria());
+            sentencia.setNull(9, Types.INTEGER);
+            sentencia.setNull(10, Types.VARCHAR);
         } else if (equipo instanceof PCEscritorio pcEscritorio) {
-            sentencia.setNull(6, Types.DECIMAL);
-            sentencia.setNull(7, Types.VARCHAR);
-            sentencia.setInt(8, pcEscritorio.getPotenciaFuente());
-            sentencia.setString(9, pcEscritorio.getTipoGabinete());
+            sentencia.setNull(7, Types.DECIMAL);
+            sentencia.setNull(8, Types.VARCHAR);
+            sentencia.setInt(9, pcEscritorio.getPotenciaFuente());
+            sentencia.setString(10, pcEscritorio.getTipoGabinete());
         } else {
             throw new SQLException("Tipo de equipo fuera del catálogo esperado.");
+        }
+    }
+
+    private int guardarCliente(Connection conexion, Cliente cliente) throws SQLException {
+        if (cliente == null) throw new SQLException("La reparación debe tener un cliente asociado.");
+        if (cliente.getId() > 0) return cliente.getId();
+        String sql = "INSERT INTO cliente (nombre, telefono, correo) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, cliente.getNombre());
+            ps.setString(2, cliente.getTelefono());
+            ps.setString(3, cliente.getCorreo());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) throw new SQLException("MySQL no devolvió el identificador del cliente.");
+                cliente.setId(keys.getInt(1));
+                return cliente.getId();
+            }
         }
     }
 

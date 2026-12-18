@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.maquinaria.controller.ReparacionFormController"
+      spacing="10" prefWidth="590" prefHeight="730" stylesheets="@estilos.css" styleClass="raiz">
+    <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+    <Label text="Datos de la reparación" styleClass="titulo"/>
+    <GridPane hgap="12" vgap="8">
+        <columnConstraints><ColumnConstraints minWidth="150"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+        <Label text="Tipo de equipo" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cbTipo" promptText="Seleccione" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Marca" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtMarca" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Modelo" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtModelo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Falla reportada" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtDescripcionFalla" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Estado" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cbEstado" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+    </GridPane>
+    <HBox spacing="10">
+        <VBox spacing="5" HBox.hgrow="ALWAYS"><Label text="Pantalla (pulgadas)"/><TextField fx:id="txtPulgadasPantalla"/></VBox>
+        <VBox spacing="5" HBox.hgrow="ALWAYS"><Label text="Estado de batería"/><ComboBox fx:id="cbEstadoBateria" maxWidth="Infinity"/></VBox>
+    </HBox>
+    <HBox spacing="10">
+        <VBox spacing="5" HBox.hgrow="ALWAYS"><Label text="Fuente (W)"/><TextField fx:id="txtPotenciaFuente"/></VBox>
+        <VBox spacing="5" HBox.hgrow="ALWAYS"><Label text="Tipo de gabinete"/><TextField fx:id="txtTipoGabinete"/></VBox>
+    </HBox>
+    <Separator/>
+    <Label text="Cliente asociado" styleClass="subtitulo"/>
+    <ComboBox fx:id="cbCliente" promptText="Selecciona un cliente existente" maxWidth="Infinity"/>
+    <Label text="O crea un cliente nuevo (el nombre es obligatorio)"/>
+    <GridPane hgap="12" vgap="8">
+        <columnConstraints><ColumnConstraints minWidth="150"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+        <Label text="Nombre" GridPane.rowIndex="0" GridPane.columnIndex="0"/><TextField fx:id="txtNombreCliente" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Teléfono" GridPane.rowIndex="1" GridPane.columnIndex="0"/><TextField fx:id="txtTelefonoCliente" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Correo" GridPane.rowIndex="2" GridPane.columnIndex="0"/><TextField fx:id="txtCorreoCliente" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    </GridPane>
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#onCancelar"/>
+        <Button text="Guardar reparación" defaultButton="true" onAction="#onGuardar"/>
+    </HBox>
+</VBox>

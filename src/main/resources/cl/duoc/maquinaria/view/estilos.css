@@ -1,0 +1,13 @@
+.raiz { -fx-font-size: 13px; -fx-background-color: #e9eef3; }
+.titulo { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #12304a; }
+.subtitulo { -fx-font-weight: bold; }
+.button { -fx-background-color: #1f5f8b; -fx-text-fill: white; -fx-background-radius: 4; -fx-padding: 7 13 7 13; }
+.button:hover { -fx-background-color: #17496d; }
+.table-view { -fx-background-color: white; -fx-border-color: #c5d0da; }
+.table-view .column-header-background { -fx-background-color: #dce6ee; }
+.table-view .column-header .label { -fx-text-fill: #18324b; -fx-font-weight: bold; }
+.text-field, .combo-box { -fx-background-radius: 3; -fx-border-color: #c5d0da; -fx-border-radius: 3; }
+.indicador { -fx-padding: 7 10 7 10; -fx-background-color: #e8eef4; -fx-background-radius: 4; -fx-font-weight: bold; }
+.mensaje-exito { -fx-padding: 8 10 8 10; -fx-background-color: #eef5ec; -fx-border-color: #a9cfa1; -fx-text-fill: #1e4620; }
+.mensaje-info { -fx-padding: 8 10 8 10; -fx-background-color: #eef3f8; -fx-border-color: #a8c1d9; -fx-text-fill: #1f3a56; }
+.mensaje-error { -fx-padding: 8 10 8 10; -fx-background-color: #fbeeee; -fx-border-color: #e0a3a3; -fx-text-fill: #8a1f1f; }
